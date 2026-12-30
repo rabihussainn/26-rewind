@@ -1,56 +1,44 @@
-import { useRecap, type Template } from '../store'
+import {MonthEditor,Materials} from './Monthly'
+import {useRecap} from '../store'
+const templates = {monthly:'Monthly',scrapbook:'Scrapbook',letter:'Letter',reel:'Reel'} as const
+const colors={Cherry:'#ac3739',Rose:'#cf7185',Honey:'#bc812a',Forest:'#416857',Blue:'#46699a',Plum:'#80587e',Charcoal:'#302c2a'}
 
-const templates: { id: Template; title: string }[] = [
-  { id: 'reel', title: 'the reel' },
-  { id: 'scrapbook', title: 'the scrapbook' },
-  { id: 'letter', title: 'the letter' },
-]
-const swatches = { Red: '#f0322b', Pink: '#ff2e74', Purple: '#7b2ff7', Green: '#00945e' }
+export default function Controls(){
+ const {template,year,name,quote,photos,accent,setPhotos,update}=useRecap()
+ const limit=template==='letter'?3:6
+ return <aside className="controls">
+   <h3>Choose a template</h3>
+   <div className="template-picker">{(Object.keys(templates) as (keyof typeof templates)[]).map(id=>
+    <button key={id} aria-pressed={id===template} onClick={()=>update({template:id})}>
+      <span className={'mini '+id+'-mini'} aria-hidden="true">
+        {id==='letter'?'♥':Array.from({length:id==='monthly'?3:6},(_,i)=><img key={i} src={'/'+i+'.jpg'} alt=""/>)}
+      </span>{templates[id]}
+    </button>)}</div>
+   {template==='monthly'?<><Materials/><MonthEditor/></>:<>
+   <h3>Personalize</h3>
+   <label className="year">Year<input type="text" inputMode="numeric" maxLength={4} value={year} onChange={e=>update({year:e.target.value.replace(/\D/g,'')})}/></label>
+   {template!=='reel' && <>
 
-type Props = { onDownload: () => void; busy: boolean }
-
-export default function Controls({ onDownload, busy }: Props) {
-  const { template, name, quote, year, accent, photos, update, setPhotos } = useRecap()
-
-  return (
-    <aside className="controls">
-      <div className="template-picker">
-        {templates.map((t) => (
-          <button key={t.id} className={`template-option ${template === t.id ? 'active' : ''}`}
-            aria-pressed={template === t.id} onClick={() => update({ template: t.id })}>{t.title}</button>
-        ))}
-      </div>
-      {template !== 'reel' && <>
-      <label className="field-label" htmlFor="name">sign it as</label>
-      <input id="name" type="text" maxLength={28} value={name} onChange={(e) => update({ name: e.target.value })} />
-      <label className="field-label" htmlFor="quote">one line about your year</label>
-      <textarea id="quote" rows={3} maxLength={130} value={quote} onChange={(e) => update({ quote: e.target.value })} />
-      <div className="field-label">photos <span>up to 6</span></div>
-      <label className="upload-box">
-        <span>+</span>
-        <span>add photos</span>
-        <input className="sr-file" type="file" accept="image/*" multiple
-          onChange={(e) => { setPhotos([...(e.target.files ?? [])]); e.target.value = '' }} />
-      </label>
-      <div className="photo-count">
-        {photos.length ? `${photos.length} stuck down` : 'these are samples for now'}
-      </div>
-      </>}
-      <label className="field-label" htmlFor="year">year</label>
-      <input id="year" type="text" maxLength={4} value={year} onChange={(e) => update({ year: e.target.value })} />
-      {template !== 'reel' && <>
-      <div className="field-label">ink colour</div>
-      <div className="swatches">
-        {Object.entries(swatches).map(([label, color]) => (
-          <button key={color} aria-label={label} aria-pressed={accent === color}
-            className={`swatch ${accent === color ? 'selected' : ''}`}
-            style={{ background: color }} onClick={() => update({ accent: color })} />
-        ))}
-      </div>
-      <button className="download-button" onClick={onDownload} disabled={busy}>
-        {busy ? 'saving…' : 'save as image'}
-      </button>
-      </>}
-    </aside>
-  )
+     <label>Sign it as<input type="text" maxLength={28} value={name} onChange={e=>update({name:e.target.value})}/></label>
+     <label>One line about your year<textarea rows={3} maxLength={130} value={quote} onChange={e=>update({quote:e.target.value})}/></label>
+   Ink color
+   <div className="swatches">{Object.entries(colors).map(([label,color])=>
+    <button key={color} aria-label={label} aria-pressed={accent===color} style={{backgroundColor:color,color}} onClick={()=>update({accent:color})}/>)}</div>
+   <h3>Your photos <small>{photos.slice(0,limit).filter(Boolean).length} / {limit}</small></h3>
+   <label className="upload-box" onDragOver={e=>e.preventDefault()} onDrop={e=>{
+     e.preventDefault()
+     const files=Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/'))
+     if(files.length)setPhotos(files.slice(0,limit))
+   }}>
+    <svg viewBox="0 0 24 24"><path d="M20 12v8H3V4h10M3 17l6-6 5 5 2-2 4 4M19 2v7m-3.5-3.5h7"/><circle cx="8" cy="8" r="1"/></svg>
+    Upload photos
+    <small>or drag and drop up to {limit} images</small>
+    <input className="sr-file" type="file" multiple accept="image/*" onChange={e=>{
+      if(e.target.files?.length)setPhotos(Array.from(e.target.files).slice(0,limit))
+      e.target.value=''
+    }}/>
+   </label>
+   </>}
+   </>}
+ </aside>
 }

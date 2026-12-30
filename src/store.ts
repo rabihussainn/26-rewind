@@ -1,19 +1,20 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-export type Template = 'reel' | 'scrapbook' | 'letter'
+export type Template = 'monthly' | 'reel' | 'scrapbook' | 'letter'
 
 const defaults = {
-  template: 'reel' as Template,
+  template: 'monthly' as Template,
   name: 'A year in my life',
   quote: 'Somewhere between the plans that changed and the moments I never planned, I found my way.',
   year: '2026',
-  accent: '#f0322b',
+  accent: '#794224',
 }
 
 type State = typeof defaults & {
   photos: string[]
   update: (patch: Partial<typeof defaults>) => void
+  replace: (index:number,file:File)=>void
   setPhotos: (files: File[]) => void
   reset: () => void
 }
@@ -24,9 +25,15 @@ export const useRecap = create<State>()(
       ...defaults,
       photos: [],
       update: (patch) => set(patch),
+      replace: (index,file) => {
+        const photos = [...get().photos]
+        if (photos[index]) URL.revokeObjectURL(photos[index])
+        photos[index] = URL.createObjectURL(file)
+        set({photos})
+      },
       setPhotos: (files) => {
         get().photos.forEach((url) => URL.revokeObjectURL(url))
-        set({ photos: files.slice(0, 6).map((f) => URL.createObjectURL(f)) })
+        set({ photos: files.slice(0, 12).map((f) => URL.createObjectURL(f)) })
       },
       reset: () => {
         get().setPhotos([])

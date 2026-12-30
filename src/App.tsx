@@ -1,3 +1,5 @@
+import {useMonths} from "./months"
+import Monthly, {MonthlyVideo} from './components/Monthly'
 import { useRef, useState, type CSSProperties } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { toPng } from 'html-to-image'
@@ -20,7 +22,9 @@ export default function App() {
     if (!node) return
     setBusy(true)
     try {
-      const url = await toPng(node, {
+      await document.fonts.ready
+      await Promise.all(Array.from(node.querySelectorAll("img"), img => img.decode()))
+      const url = node.querySelector('canvas')?.toDataURL() ?? await toPng(node, {
         pixelRatio: 1080 / node.offsetWidth,
         filter: (el) => !(el instanceof HTMLElement && el.classList.contains('open-letter')),
       })
@@ -39,22 +43,28 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div style={{ '--accent': accent } as CSSProperties}>
         <main>
+          <nav><strong><span>✿</span> Plotwist</strong>
+            <button className="text-button" onClick={() => { if(confirm('Clear your photos and reset the recap?')) {reset(); useMonths.getState().clear(); useReel.setState({ photos: [[], [], [], [], [], []] })} }}>
+              <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Start over</button>
+            {template !== 'reel' && <button className="download-button" disabled={busy} onClick={download}>
+              <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>{busy?'Saving…':template==='monthly'?'Save PNG':'Download'}</button>}
+          </nav>
           <header className="intro">
-            <button className="text-button" onClick={() => { reset(); useReel.setState({ photos: [[], [], [], [], [], []] }) }}>start over</button>
-            <h1>that was {year}.</h1>
-            <p>stick your photos down, or seal it in a letter.</p>
+            <h1>Year in <em>Review<svg viewBox="0 0 240 18"><path d="M3 15Q109 -4 237 9Q140 4 48 16"/></svg></em></h1>
+            <p>Turn your favorite moments into a keepsake.</p>
           </header>
-          <section className="workspace">
-            <Controls onDownload={download} busy={busy} />
+          <section className={template==="monthly"?"workspace monthly-workspace":"workspace"}>
+            <Controls />
             <section className="preview-area">
               <div className="poster-wrap">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div key={template} initial={{ opacity: 0, rotate: -2 }}
                     animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: 2 }} transition={{ duration: 0.2 }}>
-                    {template === 'reel' ? <Reel /> : template === 'scrapbook' ? <Scrapbook ref={poster} /> : <Letter ref={poster} />}
+                    {template === 'monthly' ? <Monthly ref={poster}/> : template === 'reel' ? <Reel /> : template === 'scrapbook' ? <Scrapbook ref={poster} /> : <Letter ref={poster} />}
                   </motion.div>
                 </AnimatePresence>
               </div>
+              {template==="monthly" && <MonthlyVideo/>}
             </section>
           </section>
           <footer>your photos never leave your device.</footer>

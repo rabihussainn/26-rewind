@@ -14,7 +14,7 @@ export default function Letter({ ref }: { ref: Ref<HTMLElement> }) {
         <p>{quote}</p>
         <div className="snaps">
           {samples.slice(0, 3).map((sample, i) => (
-            <img key={sample} src={photos[i] ?? sample} crossOrigin="anonymous" alt="" />
+            <img key={sample} src={photos[i] || sample} crossOrigin="anonymous" alt="" />
           ))}
         </div>
         <p className="sign">love,<br />{name}</p>
