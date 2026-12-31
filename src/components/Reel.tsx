@@ -277,7 +277,7 @@ function finale(
       v.videoHeight * a,
     );
   }
-  c.fillStyle = "rgba(26,6,14,.49)";
+  c.fillStyle = "rgba(15,5,8,.66)";
   c.fillRect(0, 0, W, H);
   if (!noise) {
     noise = document.createElement("canvas");
@@ -307,35 +307,92 @@ function finale(
     c.fillRect(0, 0, W, H);
     c.restore();
   }
-  c.textAlign = "center";
+
+  // end credits
+  const muted = "#cdb9aa";
+  const rows: {
+    str: string;
+    x: number;
+    y: number;
+    align: CanvasTextAlign;
+    size: number;
+    weight: number;
+    color: string;
+    gap: number;
+    max: number;
+  }[] = [];
+  let y = 0;
+  const put = (
+    str: string,
+    x: number,
+    align: CanvasTextAlign,
+    size: number,
+    weight = 400,
+    color = "#fff",
+    gap = 0,
+    max = 900,
+  ) => rows.push({ str, x, y, align, size, weight, color, gap, max });
+  const wrap = (str: string, len: number) =>
+    (
+      str.match(
+        new RegExp(`.{1,${len}}(?:\\s|$)|.{1,${len}}`, "gu"),
+      ) || []
+    ).map((part) => part.trim());
+
+  // title card
+  put(
+    (s.title.trim() || "The last chapter").toUpperCase(),
+    540,
+    "center",
+    68,
+    700,
+    "#fff",
+    8,
+  );
+  y += 80;
+  put(year, 540, "center", 34, 400, muted, 14);
+  y += 160;
+
+  s.credits.forEach((list, i) => {
+    const names = list.map((t) => t.trim()).filter(Boolean);
+    if (!names.length) return; // hide empty sections
+    const label = labels[i].toUpperCase();
+
+    if (i === 0 || i >= 7) {
+      // opening line and closing thanks are centred
+      put(label, 540, "center", 28, 400, muted, 5);
+      y += 62;
+      for (const name of names.flatMap((t) => wrap(t, 31))) {
+        put(name, 540, "center", 42, 700);
+        y += 56;
+      }
+    } else {
+      // role | name columns
+      put(label, 516, "right", 26, 400, muted, 2, 440);
+      for (const name of names.flatMap((t) => wrap(t, 20))) {
+        put(name, 564, "left", 40, 700, "#fff", 0, 440);
+        y += 56;
+      }
+    }
+    y += 76;
+  });
+
+  const top = H * 0.79 - ((y + H * 0.39) * u) / ROLL;
+  c.save();
   c.shadowColor = "rgba(0,0,0,.8)";
   c.shadowBlur = 5;
-  c.fillStyle = "#fff";
-  const rows: { str: string; y: number; bold: boolean }[] = [];
-  let offset = 0;
-  function row(str: string, bold = false) {
-    rows.push({ str, y: offset, bold });
-    offset += 44;
+  for (const r of rows) {
+    const py = top + r.y;
+    const fade = Math.min(1, (py - 120) / 220, (H - 60 - py) / 220);
+    if (fade <= 0) continue;
+    c.globalAlpha = fade;
+    c.textAlign = r.align;
+    c.fillStyle = r.color;
+    c.letterSpacing = r.gap + "px";
+    c.font = `${r.weight} ${r.size}px ${font}`;
+    c.fillText(r.str, r.x, py, r.max);
   }
-  row(
-    (s.title.trim() || "The last chapter").toUpperCase() + "  ·  " + year,
-    true,
-  );
-  offset += 22;
-  s.credits.forEach((t, i) => {
-    row(labels[i]);
-    for (const line of t.map((value) => value.trim()).filter(Boolean)) {
-      for (const part of line.match(/.{1,31}(?:\s|$)|.{1,31}/gu) || [])
-        row(part.trim());
-    }
-    offset += 20;
-  });
-  const top = H * 0.79 - ((offset + H * 0.39) * u) / ROLL;
-  for (const item of rows) {
-    c.font = (item.bold ? "700 " : "400 ") + "42px " + font;
-    c.fillText(item.str, 540, top + item.y, 790);
-  }
-  c.shadowBlur = 0;
+  c.restore();
 }
 function render(
   c: CanvasRenderingContext2D,
