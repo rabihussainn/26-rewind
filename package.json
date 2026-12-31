@@ -9,10 +9,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/bricolage-grotesque": "^6.0.3",
     "@fontsource/homemade-apple": "^6.0.0",
     "@fontsource/reenie-beanie": "^6.0.0",
     "fflate": "^0.8.4",
     "html-to-image": "^1.11.13",
+    "mediabunny": "^1.66.8",
     "motion": "^12.0.0",
     "mp4-muxer": "^5.2.2",
     "react": "^19.2.0",

@@ -1,0 +1,283 @@
+@font-face {
+  font-family: "Reel Bricolage";
+  font-weight: 400;
+  src: url("@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Reel Bricolage";
+  font-weight: 700;
+  src: url("@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff2") format("woff2");
+  font-display: swap;
+}
+.reelFields {
+  margin: 0;
+  border: none;
+  padding: 0;
+  min-width: 0;
+  font:
+    500 14px "Reel Bricolage",
+    sans-serif;
+}
+.filmTabs,
+.periods,
+.playbar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.reelFields button,
+.projection button,
+.music {
+  cursor: pointer;
+  border: 0;
+  border-radius: 13px;
+  padding: 11px 5px;
+  background: #f4e8db;
+  color: #482c28;
+  font:
+    bold 14px "Reel Bricolage",
+    sans-serif;
+}
+.filmTabs button[aria-pressed="true"],
+.reelFields .filmNext,
+.playbar button:last-child {
+  color: #fff6e9;
+  background: #b32a3d;
+}
+.reelFields button:disabled,
+.projection button:disabled {
+  cursor: default;
+  opacity: 0.5;
+  transform: none;
+}
+.filmTabs,
+.filmNext {
+  margin: 18px 0;
+}
+.reelFields .filmNext,
+.projection button {
+  width: 100%;
+}
+.reelFields p,
+.projection small {
+  font-size: 13px;
+  color: #705850;
+  margin: 9px 0;
+  display: block;
+}
+.periods > div {
+  border: 1px solid #eaded0;
+  border-top: 4px solid;
+  border-radius: 12px;
+  min-width: 0;
+  background: white;
+  overflow: hidden;
+}
+.periods label {
+  display: flex;
+  justify-content: space-between;
+  cursor: pointer;
+  align-items: center;
+  padding: 11px 7px;
+  text-transform: capitalize;
+  font-size: 13px;
+}
+.periods span {
+  font-size: 11px;
+}
+.filmstrip,
+.rollClips {
+  display: flex;
+  gap: 5px;
+  overflow: auto;
+  padding: 0 6px 7px;
+}
+.filmstrip:empty {
+  display: none;
+}
+.filmstrip button,
+.rollClips button {
+  position: relative;
+  flex: none;
+  padding: 0;
+  width: 40px;
+  height: 45px;
+  background: #382927;
+  color: white;
+  overflow: hidden;
+  font-size: 11px;
+}
+.filmstrip img,
+.rollClips img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.filmstrip button {
+  height: 58px;
+}
+.filmstrip img {
+  height: 42px;
+  display: block;
+}
+.rollClips {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin-top: 9px;
+}
+.rollClips button {
+  width: 100%;
+  height: 74px;
+}
+.rollClips span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #231911b0;
+  padding: 4px;
+}
+.reelFields textarea,
+.reelFields input[type="text"] {
+  margin-top: 5px;
+  font-weight: 400;
+}
+.reelFields [role="status"] {
+  color: #9d2032;
+  padding: 5px;
+}
+.projection {
+  margin: auto;
+  text-align: center;
+  width: min(100%, max(270px, calc((100vh - 230px) * 0.5625)), 360px);
+  font:
+    14px "Reel Bricolage",
+    sans-serif;
+}
+.filmBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #271d20;
+  color: #fff4de;
+  border-radius: 17px 17px 0 0;
+  padding: 13px 14px;
+  font: 11px monospace;
+}
+.filmBar b {
+  color: #ffc44f;
+}
+.projection canvas {
+  display: block;
+  width: 100%;
+  border-radius: 0 0 17px 17px;
+}
+.music,
+.projection progress,
+.projection > button {
+  display: block;
+  width: 100%;
+  margin: 9px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music {
+  background: #fff9f0;
+  border: 1px dashed #b38874;
+}
+.projection progress {
+  accent-color: #b32a3d;
+}
+@media (min-width: 741px) {
+  .workspace:has(.reelFields) .preview-area {
+    position: sticky;
+    top: 12px;
+  }
+}
+@media (max-width: 740px) {
+  .workspace:has(.reelFields) .preview-area {
+    order: 1;
+  }
+  .periods label {
+    font-size: 12px;
+  }
+}
+.rollClips button[aria-pressed="true"] {
+  outline: 3px solid #b32a3d;
+  outline-offset: 1px;
+}
+.rollClips {
+  padding-top: 5px;
+}
+.cutBox {
+  padding: 12px;
+  background: #faf1e6;
+  border-radius: 14px;
+  margin-top: 8px;
+}
+.cutBox div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+}
+.cutBox video {
+  width: 100%;
+  height: 165px;
+  display: block;
+  background: #211b1a;
+  margin: 9px auto;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.cutBox input {
+  width: 100%;
+  margin: 12px auto 0;
+  appearance: none;
+  border-radius: 12px;
+  height: 12px;
+  accent-color: #b32a3d;
+  cursor: ew-resize;
+}
+.cutBox button {
+  padding: 8px;
+  flex: 1;
+  font-size: 12px;
+}
+.cutBox button:first-child {
+  background: #312325;
+  color: white;
+}
+.reelFields [role="alert"] {
+  color: #a52c38;
+}
+.creditLines {
+  border-top: 1px dashed #e5d4c2;
+  padding: 10px 0;
+}
+.creditLines > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  justify-content: space-between;
+}
+.reelFields .creditLines input[type="text"] {
+  min-width: 0;
+  margin: 0;
+  padding: 7px 10px;
+}
+.reelFields .creditLines button {
+  flex: none;
+  background: none;
+  color: #a32838;
+  padding: 5px;
+  font-size: 13px;
+}
+.reelFields .creditLines button[aria-label] {
+  font-size: 20px;
+  padding: 3px 7px;
+}
