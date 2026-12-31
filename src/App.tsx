@@ -31,7 +31,7 @@ export default function App() {
       const url = node.querySelector('canvas')!.toDataURL()
       const link = document.createElement('a')
       link.href = url
-      link.download = `plotwist-${template}-${year}.png`
+      link.download = `26-rewind-${template}-${year}.png`
       link.click()
     } catch {
       alert('The PNG could not be made. Check your connection and try again.')
@@ -44,7 +44,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div>
         <main>
-          <nav><strong><span>✿</span> Plotwist</strong>
+          <nav><strong><span>✿</span> 26 Rewind</strong>
             <button className="text-button" onClick={() => { if(confirm('Clear your photos and reset the recap?')) {resetBook();reset(); useMonths.getState().clear(); useReel.getState().clear()} }}>
               <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Start over</button>
             {template === 'monthly' && hasPhotos && <button className="download-button" disabled={busy} onClick={download}>
@@ -69,7 +69,10 @@ export default function App() {
               {template==="monthly" && <MonthlyVideo/>}
             </section>
           </section>
-          <footer>your photos never leave your device.</footer>
+          <footer>
+            <p className="credits">made by <a href="https://www.instagram.com/mh.coded/" target="_blank" rel="noreferrer">@mh.coded</a> x <a href="https://www.instagram.com/therabiedit/" target="_blank" rel="noreferrer">@therabiedit</a></p>
+            <p>your photos never leave your device.</p>
+          </footer>
         </main>
       </div>
     </MotionConfig>

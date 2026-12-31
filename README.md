@@ -1,4 +1,4 @@
-# Plotwist
+# 26 Rewind
 
 A year-recap poster maker with two templates: a scrapbook and a letter.
 

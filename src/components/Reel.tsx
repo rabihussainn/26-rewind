@@ -830,7 +830,7 @@ export default function Reel() {
         if (!invalid()) {
           const link = document.createElement("a");
           link.href = URL.createObjectURL(result.blob);
-          link.download = "plotwist-" + year + "-credits." + result.ext;
+          link.download = "26-rewind-" + year + "-credits." + result.ext;
           link.click();
           setTimeout(() => URL.revokeObjectURL(link.href), 60000);
         }

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g fill="#c53535" transform="translate(32 32)">
+    <circle r="12" cy="-16"/>
+    <circle r="12" cy="-16" transform="rotate(72)"/>
+    <circle r="12" cy="-16" transform="rotate(144)"/>
+    <circle r="12" cy="-16" transform="rotate(216)"/>
+    <circle r="12" cy="-16" transform="rotate(288)"/>
+  </g>
+  <circle cx="32" cy="32" r="6" fill="#fdf8f0"/>
+</svg>
