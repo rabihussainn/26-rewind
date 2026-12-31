@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { anchorDownload, needsTapToSave, saveFromTap } from "../saveFile";
 import { create } from "zustand";
 import { useText } from "../store";
 
@@ -757,6 +758,8 @@ export default function Reel() {
   const s = useReel(),
     canvas = useRef<HTMLCanvasElement>(null),
     cancel = useRef(() => {}),
+    [saved, setSaved] = useState<{ blob: Blob; name: string } | null>(null),
+    [saveHint, setSaveHint] = useState(""),
     { year } = useText();
   const d = intro(s),
     total = d + ROLL,
@@ -800,6 +803,8 @@ export default function Reel() {
       if (id === epoch) set({ busy: "", progress: 0 });
     };
     cancel.current = finish;
+    setSaved(null);
+    setSaveHint("");
     set({ busy: save ? "Saving" : "Playing", error: "", progress: 0 });
     try {
       if (!save && s.song) {
@@ -828,11 +833,9 @@ export default function Reel() {
           if (i % 5 === 0) set({ progress: i / count });
         });
         if (!invalid()) {
-          const link = document.createElement("a");
-          link.href = URL.createObjectURL(result.blob);
-          link.download = "26-rewind-" + year + "-credits." + result.ext;
-          link.click();
-          setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+          const name = "26-rewind-" + year + "-credits." + result.ext;
+          if (needsTapToSave()) setSaved({ blob: result.blob, name });
+          else anchorDownload(result.blob, name);
         }
         finish();
         return;
@@ -923,6 +926,21 @@ export default function Reel() {
               Save video ↓
             </button>
           </div>
+          {saved && (
+            <button
+              onClick={async () => {
+                const result = await saveFromTap(saved.blob, saved.name);
+                setSaveHint(
+                  result === "failed"
+                    ? "Couldn’t open the share sheet. Tap again and choose Save Video."
+                    : "",
+                );
+              }}
+            >
+              Save to Photos ↓
+            </button>
+          )}
+          {saveHint && <small role="status">{saveHint}</small>}
           {ready ? (
             <button disabled={!!s.busy} onClick={() => run(false, true)}>
               Preview credits · {ROLL}s
