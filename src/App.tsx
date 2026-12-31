@@ -1,15 +1,22 @@
 import {useMonths} from "./months"
 import Monthly, {MonthlyVideo} from './components/Monthly'
-import { useRef, useState, type CSSProperties } from 'react'
+import { useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { toPng } from 'html-to-image'
-import Controls from './components/Controls'
+import Controls, { TemplatePicker } from './components/Controls'
 import Letter from './components/Letter'
 import Reel, { useReel } from './components/Reel'
 import Scrapbook, {resetBook} from './components/Scrapbook'
 import { useRecap, useText } from './store'
 
+const phone = window.matchMedia('(max-width: 740px)')
+const watchPhone = (notify: () => void) => {
+  phone.addEventListener('change', notify)
+  return () => phone.removeEventListener('change', notify)
+}
+
 export default function App() {
+  const compact = useSyncExternalStore(watchPhone, () => phone.matches)
   const template = useRecap((s) => s.template)
   const accent = useRecap((s) => s.accent)
   const reset = useRecap((s) => s.reset)
@@ -54,8 +61,9 @@ export default function App() {
             <h1>Year in <em>Review<svg viewBox="0 0 240 18"><path d="M3 15Q109 -4 237 9Q140 4 48 16"/></svg></em></h1>
             <p>Turn your favorite moments into a keepsake.</p>
           </header>
+          {compact && <TemplatePicker />}
           <section className={template==="monthly"?"workspace monthly-workspace":"workspace"}>
-            <Controls />
+            <Controls compact={compact} />
             <section className="preview-area">
               <div className="poster-wrap">
                 <AnimatePresence mode="wait" initial={false}>

@@ -4,17 +4,23 @@ import {useRecap} from '../store'
 const templates = {monthly:'Monthly',scrapbook:'Scrapbook',letter:'Letter',reel:'Reel'} as const
 const colors={Cherry:'#ac3739',Rose:'#cf7185',Honey:'#bc812a',Forest:'#416857',Blue:'#46699a',Plum:'#80587e',Charcoal:'#302c2a'}
 
-export default function Controls(){
- const {template,year,name,quote,photos,accent,setPhotos,update}=useRecap()
- const limit=template==='letter'?3:6
- return <aside className="controls">
-   <h3>Choose a template</h3>
+export function TemplatePicker(){
+ const {template,update}=useRecap()
+ return (
    <div className="template-picker">{(Object.keys(templates) as (keyof typeof templates)[]).map(id=>
     <button key={id} aria-pressed={id===template} onClick={()=>update({template:id})}>
       <span className={'mini '+id+'-mini'} aria-hidden="true">
         {id==='letter'?'♥':id==='monthly'?<i>+</i>:Array.from({length:6},(_,i)=><img key={i} src={'/'+i+'.jpg'} alt=""/>)}
       </span>{templates[id]}
     </button>)}</div>
+ )
+}
+
+export default function Controls({compact=false}:{compact?:boolean}){
+ const {template,year,name,quote,photos,accent,setPhotos,update}=useRecap()
+ const limit=template==='letter'?3:6
+ return <aside className="controls">
+   {!compact && <><h3>Choose a template</h3><TemplatePicker/></>}
    {template==='scrapbook'?<BookControls/>:template==='monthly'?<><Materials/><MonthEditor/></>:<>
    <h3>Personalize</h3>
    <label className="year">Year<input type="text" inputMode="numeric" maxLength={4} value={year} onChange={e=>update({year:e.target.value.replace(/\D/g,'')})}/></label>
