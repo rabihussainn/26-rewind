@@ -6,7 +6,7 @@ import { toPng } from 'html-to-image'
 import Controls from './components/Controls'
 import Letter from './components/Letter'
 import Reel, { useReel } from './components/Reel'
-import Scrapbook from './components/Scrapbook'
+import Scrapbook, {resetBook} from './components/Scrapbook'
 import { useRecap, useText } from './store'
 
 export default function App() {
@@ -15,6 +15,7 @@ export default function App() {
   const reset = useRecap((s) => s.reset)
   const { year } = useText()
   const poster = useRef<HTMLElement>(null)
+  const hasPhotos = useMonths(s=>s.albums.some(a=>a.length))
   const [busy, setBusy] = useState(false)
 
   async function download() {
@@ -44,9 +45,9 @@ export default function App() {
       <div style={{ '--accent': accent } as CSSProperties}>
         <main>
           <nav><strong><span>✿</span> Plotwist</strong>
-            <button className="text-button" onClick={() => { if(confirm('Clear your photos and reset the recap?')) {reset(); useMonths.getState().clear(); useReel.setState({ photos: [[], [], [], [], [], []] })} }}>
+            <button className="text-button" onClick={() => { if(confirm('Clear your photos and reset the recap?')) {resetBook();reset(); useMonths.getState().clear(); useReel.setState({ photos: [[], [], [], [], [], []] })} }}>
               <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Start over</button>
-            {template !== 'reel' && <button className="download-button" disabled={busy} onClick={download}>
+            {template !== 'scrapbook' && template !== 'reel' && (template !== 'monthly' || hasPhotos) && <button className="download-button" disabled={busy} onClick={download}>
               <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>{busy?'Saving…':template==='monthly'?'Save PNG':'Download'}</button>}
           </nav>
           <header className="intro">
@@ -60,7 +61,7 @@ export default function App() {
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div key={template} initial={{ opacity: 0, rotate: -2 }}
                     animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: 2 }} transition={{ duration: 0.2 }}>
-                    {template === 'monthly' ? <Monthly ref={poster}/> : template === 'reel' ? <Reel /> : template === 'scrapbook' ? <Scrapbook ref={poster} /> : <Letter ref={poster} />}
+                    {template === 'monthly' ? <Monthly ref={poster}/> : template === 'reel' ? <Reel /> : template === 'scrapbook' ? <Scrapbook /> : <Letter ref={poster} />}
                   </motion.div>
                 </AnimatePresence>
               </div>

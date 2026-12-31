@@ -17,12 +17,12 @@ function StackPreview(){
  const [failed,setFailed]=useState(false)
  const shots=sequence(albums)
  const n=Math.min(index,shots.length-1)
- const demo=!albums.some(a=>a.length)
+ const empty=!shots.length
  useEffect(()=>{
    const count=albums.slice(0,current+1).flat().length
-   setIndex(demo?2:Math.max(0,count-1))
+   setIndex(Math.max(0,count-1))
    setPlaying(false)
- },[albums,current,demo])
+ },[albums,current])
  useEffect(()=>{
    let active=true
    let timer:number|undefined
@@ -35,18 +35,27 @@ function StackPreview(){
    Promise.all([backdrop(texture),Promise.all(visible.map(s=>photos.get(s.src)!))]).then(([bg,cards])=>{
      if(!active)return
      setFailed(false)
-     paint(canvas.current!.getContext('2d')!,{words,texture,year},bg,cards,n,items[n].m)
-     if(playing)timer=window.setTimeout(()=>setIndex((n+1)%items.length),Math.max(0,1000/photosPerSecond-(performance.now()-started)))
+     paint(canvas.current!.getContext('2d')!,{words,texture,year},bg,cards,n,items[n]?.m ?? current)
+     if(playing && items.length)timer=window.setTimeout(()=>setIndex((n+1)%items.length),Math.max(0,1000/photosPerSecond-(performance.now()-started)))
    }).catch(()=>{if(active)setFailed(true)})
    return ()=>{active=false;clearTimeout(timer)}
- },[albums,n,words,texture,year,playing])
+ },[albums,current,n,words,texture,year,playing])
  function step(by:number){setPlaying(false);setIndex((n+by+shots.length)%shots.length)}
  return <div className="stack-preview">
+   <section className="stack-stage">
    <canvas width={720} height={1280} ref={canvas} aria-label="Monthly photo stack"/>
+   {empty && <button className="empty-stack" onClick={()=>document.getElementById('month-upload')?.click()}
+     onDragOver={e=>e.preventDefault()} onDrop={e=>{
+       e.preventDefault()
+       useMonths.getState().add(current,Array.from(e.dataTransfer.files))
+     }}>
+     <span aria-hidden="true">+</span>Add {months[current]} photos
+   </button>}
+   </section>
    {failed&&<p>Please replace the unreadable image.</p>}
-   <div><button aria-label="Previous photo" onClick={()=>step(-1)}>‹</button>
-   <button disabled={shots.length===1} onClick={()=>{if(!playing && n===shots.length-1)setIndex(0);setPlaying(!playing)}}>{playing?'Ⅱ Pause':'▶ Play'} {demo?'samples':''} · {n+1}/{shots.length}</button>
-   <button aria-label="Next photo" onClick={()=>step(1)}>›</button></div>
+   {!empty && <div><button aria-label="Previous photo" onClick={()=>step(-1)}>‹</button>
+   <button disabled={shots.length===1} onClick={()=>{if(!playing && n===shots.length-1)setIndex(0);setPlaying(!playing)}}>{playing?'Ⅱ Pause':'▶ Play'} · {n+1}/{shots.length}</button>
+   <button aria-label="Next photo" onClick={()=>step(1)}>›</button></div>}
  </div>
 }
 
@@ -81,7 +90,7 @@ export function MonthEditor(){
  }}>
    + Add {months[current]} photos
    <small>Choose one or more photos, or drop them here.</small>
-   <input className="sr-file" type="file" multiple accept="image/*" onChange={e=>{
+   <input id="month-upload" className="sr-file" type="file" multiple accept="image/*" onChange={e=>{
      add(current,Array.from(e.target.files??[]));e.target.value=''
    }}/>
  </label>
@@ -100,6 +109,7 @@ export function MonthlyVideo(){
  const {albums,texture,words}=useMonths()
  const {year}=useText()
  const total=albums.flat().length
+ if(!total)return null
  async function render(){
    const controller=new AbortController()
    job.current=controller
@@ -114,14 +124,14 @@ export function MonthlyVideo(){
    }
  }
  return <div className="monthly-video">
-   <button className="download-button" onClick={render}>▶　{total?'Create MP4 reel · '+total+' photo'+(total===1?'':'s'):'Preview sample reel'}</button>
+   <button className="download-button" onClick={render}>▶　Create MP4 reel · {total} photo{total===1?'':'s'}</button>
    <dialog ref={dialog} onClose={()=>{
      job.current?.abort()
      if(video)URL.revokeObjectURL(video)
      setVideo('')
    }}>
      {video?<><video src={video} controls playsInline autoPlay muted loop/>
-       {total>0?<a href={video} download={'my-'+year+'-reel.mp4'}>Download MP4 ↓</a>:<p>Add your photos to export your own reel.</p>}</>:<p role="status">{status}</p>}
+       <a href={video} download={'my-'+year+'-reel.mp4'}>Download MP4 ↓</a></>:<p role="status">{status}</p>}
      <button onClick={()=>dialog.current?.close()}>Close</button>
    </dialog>
  </div>

@@ -1,0 +1,245 @@
+.workspace:has(.bk-controls) .poster-wrap {
+  filter: none;
+}
+.bk {
+  font:
+    500 14px/1.4 system-ui,
+    sans-serif;
+  color: #482832;
+  min-width: 0;
+}
+.bk-row,
+.bk-strip,
+.bk-slider {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0;
+}
+.bk button,
+.bk-drop {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  background: #fffaf4;
+  border: 1px solid #e8d9d0;
+  border-radius: 12px;
+  padding: 10px 2px;
+  cursor: pointer;
+  color: #572638;
+}
+.bk button[aria-pressed="true"] {
+  border-color: #9d2946;
+  background: #ffe0df;
+  color: #881533;
+}
+.bk button:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+.bk button.bk-save {
+  background: #82192d;
+  color: white;
+  flex: 1.45;
+}
+.bk-stage {
+  position: relative;
+  margin: auto;
+  box-shadow: 0 6px 18px #401c1930;
+  overflow: hidden;
+}
+.bk canvas {
+  width: 100%;
+  display: block;
+  height: auto;
+}
+.bk-stage label {
+  position: absolute;
+  cursor: pointer;
+}
+.bk-stage label:hover,
+.bk-stage label:focus-within {
+  outline: 2px dashed #fff;
+  outline-offset: -4px;
+}
+.bk-stage input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.bk-strip {
+  gap: 9px;
+  max-width: 348px;
+  margin: 15px auto;
+}
+.bk-strip button {
+  padding: 4px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.bk-strip button[aria-pressed="true"] {
+  outline: 1px solid #82192d;
+}
+.bk-drop {
+  display: block;
+  border: 1px dashed #ae485d;
+  background: #fff1ee;
+  text-align: center;
+  font-size: 16px;
+  padding: 16px 5px;
+}
+.bk small {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 400;
+  color: #795d51;
+}
+.bk-slider {
+  justify-content: space-between;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.bk-slider input {
+  accent-color: #92233f;
+  width: 65%;
+}
+.bk-controls .year {
+  justify-content: space-between;
+  margin: 15px 0;
+}
+.bk-controls input[type="text"],
+.bk-controls textarea {
+  margin-top: 5px;
+  font: 16px system-ui;
+}
+@media (max-width: 740px) {
+  .workspace:has(.bk-controls) .preview-area {
+    order: -1;
+  }
+  .bk button {
+    font-size: 12px;
+  }
+}
+.bk .bk-stage button.bk-piece,
+.bk .bk-stage button.bk-piece:hover {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 50%;
+}
+.bk .bk-piece:hover,
+.bk .bk-piece[aria-pressed="true"] {
+  outline: 1px dashed #fff;
+  box-shadow: 0 0 0 2px #30261a80;
+}
+.bk-tray {
+  border-block: 1px dashed #dbcdbc;
+  margin: 10px 0 16px;
+  padding: 12px 0 0;
+}
+.bk-tray b,
+.bk-controls h3 {
+  font:
+    400 30px/1 "Reenie Beanie",
+    cursive;
+}
+.bk-tray button {
+  font-size: 12px;
+}
+.bk-controls .bk-tray .bk-row {
+  flex-wrap: wrap;
+}
+@media (min-width: 741px) {
+  .workspace:has(.bk-controls) .preview-area {
+    position: sticky;
+    top: 5px;
+  }
+  .bk .bk-stage {
+    width: min(100%, max(300px, calc(80vh - 188px)));
+  }
+}
+.bk-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  margin-bottom: 10px;
+}
+.bk-grid button {
+  border: 0;
+  padding: 2px;
+  aspect-ratio: 1;
+  background: none;
+}
+.bk-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.bk-grid button:hover {
+  background: #f7dfd9;
+}
+.bk .bk-stage .bk-layer,
+.bk .bk-stage .bk-layer:hover {
+  position: absolute;
+  background: transparent;
+  border: none;
+  touch-action: none;
+  cursor: move;
+  padding: 0;
+  border-radius: 0;
+}
+.bk .bk-stage .bk-layer[aria-pressed="true"],
+.bk .bk-stage .bk-layer:hover {
+  outline: 1.5px dashed white;
+  box-shadow: 0 0 0 2px #48283299;
+  z-index: 2;
+}
+.bk-layer i {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  background: white;
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  cursor: nwse-resize;
+  color: #812045;
+  font: 16px/23px system-ui;
+}
+.bk-tools {
+  background: #fffaf4;
+  padding: 7px 14px;
+  border: 1px solid #e5d3be;
+  border-radius: 15px;
+  margin-top: 8px;
+}
+.bk-tools .bk-row {
+  margin: 0 0 6px;
+}
+.bk-tools button {
+  padding: 6px 2px;
+}
+.bk-tools textarea {
+  margin: 0;
+}
+.bk-tools input[type="color"] {
+  width: 30px;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.bk-tip {
+  margin: 10px 0 0;
+}

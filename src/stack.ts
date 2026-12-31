@@ -10,8 +10,7 @@ export const materials=[
 ]
 export type Style={texture:number;words:string[];year:string}
 export function sequence(albums:string[][]){
- const demo=!albums.some(a=>a.length)
- return albums.flatMap((a,m)=>(demo?['/'+m+'.jpg']:a).map(src=>({src,m})))
+ return albums.flatMap((a,m)=>a.map(src=>({src,m})))
 }
 
 const cache=new Map<number,Promise<HTMLCanvasElement>>()
