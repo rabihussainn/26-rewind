@@ -1,3 +1,4 @@
+import CameraRoll, {pngFile} from './CameraRoll'
 import {photosPerSecond,sequence,materials,backdrop,paint,photo} from '../stack'
 import {useEffect,useRef,useState,type Ref} from 'react'
 import {useText} from '../store'
@@ -56,6 +57,10 @@ function StackPreview(){
    {!empty && <div><button aria-label="Previous photo" onClick={()=>step(-1)}>‹</button>
    <button disabled={shots.length===1} onClick={()=>{if(!playing && n===shots.length-1)setIndex(0);setPlaying(!playing)}}>{playing?'Ⅱ Pause':'▶ Play'} · {n+1}/{shots.length}</button>
    <button aria-label="Next photo" onClick={()=>step(1)}>›</button></div>}
+   {!empty && <CameraRoll label="Save photo to Camera Roll" disabled={failed} media={async()=>{
+     setPlaying(false)
+     return [await pngFile(canvas.current!, '26-rewind-'+year+'-monthly.png')]
+   }}/> }
  </div>
 }
 
@@ -104,7 +109,9 @@ export function MonthEditor(){
 export function MonthlyVideo(){
  const dialog=useRef<HTMLDialogElement>(null)
  const job=useRef<AbortController|null>(null)
- const [video,setVideo]=useState('')
+ const [video,setVideo]=useState<{url:string;file:File}|null>(null)
+ useEffect(()=>()=>{if(video)URL.revokeObjectURL(video.url)},[video])
+ useEffect(()=>()=>job.current?.abort(),[])
  const [status,setStatus]=useState('')
  const {albums,texture,words}=useMonths()
  const {year}=useText()
@@ -118,7 +125,10 @@ export function MonthlyVideo(){
    try{
      const {makeVideo}=await import('../video')
      const blob=await makeVideo(albums,{texture,words,year},controller.signal,n=>setStatus('Making your reel · '+n+'%'))
-     if(!controller.signal.aborted)setVideo(URL.createObjectURL(blob))
+     if(!controller.signal.aborted){
+       const file=new File([blob],'my-'+year+'-reel.mp4',{type:'video/mp4'})
+       setVideo({file,url:URL.createObjectURL(file)})
+     }
    }catch(error){
      if(!controller.signal.aborted)setStatus(error instanceof Error?String(error):'Could not create the reel.')
    }
@@ -127,11 +137,11 @@ export function MonthlyVideo(){
    <button className="download-button" onClick={render}>▶　Create MP4 reel · {total} photo{total===1?'':'s'}</button>
    <dialog ref={dialog} onClose={()=>{
      job.current?.abort()
-     if(video)URL.revokeObjectURL(video)
-     setVideo('')
+     setVideo(null)
    }}>
-     {video?<><video src={video} controls playsInline autoPlay muted loop/>
-       <a href={video} download={'my-'+year+'-reel.mp4'}>Download MP4 ↓</a></>:<p role="status">{status}</p>}
+     {video?<><video src={video.url} controls playsInline autoPlay muted loop/>
+       <CameraRoll label="Save video to Camera Roll" media={video.file}/>
+       <a href={video.url} download={video.file.name}>Download MP4 ↓</a></>:<p role="status">{status}</p>}
      <button onClick={()=>dialog.current?.close()}>Close</button>
    </dialog>
  </div>

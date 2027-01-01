@@ -281,3 +281,21 @@
   font-size: 20px;
   padding: 3px 7px;
 }
+.projection .mp4-download {
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #b32a3d;
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+}
+.projection .mp4-ready {
+  padding: 12px;
+  background: #fff8ea;
+  border: 1px solid #e8d4c0;
+  border-radius: 14px;
+}
+.projection .mp4-ready button { margin: 8px 0; }
+.projection .mp4-ready small, .projection [role="alert"] { display: block; margin-top: 6px; }
+.projection [role="alert"] { color: #9d2032; }

@@ -1,0 +1,19 @@
+section.camera-roll { margin: 10px auto; text-align: center; }
+section.camera-roll > button, section.camera-roll dialog button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid #d9a89b;
+  background: #fff2ea;
+  color: #922d39;
+  font: 700 14px/1.25 "Bricolage Grotesque", sans-serif;
+  cursor: pointer;
+}
+section.camera-roll button:disabled { opacity: .55; cursor: default; }
+section.camera-roll small { display: block; font: 12px/1.4 system-ui; color: #71574c; margin: 6px 0; }
+section.camera-roll dialog { width: min(92vw,350px); padding: 20px; border: none; border-radius: 20px; background: #fffaf1; }
+section.camera-roll dialog button { margin-top: 8px; }
+section.camera-roll dialog::backdrop { background: #32171480; }
+.monthly-video dialog:has(.camera-roll) video { height: min(52dvh,520px); }

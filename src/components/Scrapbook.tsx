@@ -1,3 +1,4 @@
+import CameraRoll, {pngFile} from './CameraRoll'
 import { categories, ready, thumbs } from "./sheets";
 import { boxes, type Box } from "./art";
 import { useState, useEffect, useRef } from "react";
@@ -111,30 +112,31 @@ async function upload(files: File[], index?: number) {
           : "",
     });
 }
+async function pageFiles(b: Book, all: boolean) {
+  const token = revision;
+  await fonts();
+  const prefix = "recap-" + b.year + (b.story ? "-story" : "-feed");
+  const canvas = document.createElement("canvas");
+  const files: File[] = [];
+  for (const p of all ? [0, 1, 2, 3, 4] : [b.p]) {
+    if (token !== revision) throw Error("Reset");
+    paint(canvas, b, p);
+    files.push(await pngFile(canvas, prefix + "-0" + (p + 1) + ".png"));
+  }
+  if (token !== revision) throw Error("Reset");
+  return files;
+}
 async function save(all: boolean) {
-  const b = useBook.getState(),
-    token = revision;
+  const b = useBook.getState(), token = revision;
   if (b.busy) return;
   set({ busy: true, msg: "Preparing download…" });
   try {
-    await fonts();
-    const out: Record<string, Uint8Array> = {},
-      canvas = document.createElement("canvas");
-    const prefix = "recap-" + b.year + (b.story ? "-story" : "-feed");
-    let blob: Blob | null = null,
-      name = "";
-    for (const p of all ? [0, 1, 2, 3, 4] : [b.p]) {
-      if (token !== revision) return;
-      paint(canvas, b, p);
-      blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/png"),
-      );
-      if (!blob) throw Error();
-      name = prefix + "-0" + (p + 1) + ".png";
-      if (all) out[name] = new Uint8Array(await blob.arrayBuffer());
-    }
+    const files = await pageFiles(b, all);
+    let blob: Blob = files[0], name = files[0].name;
     if (all) {
-      name = prefix + ".zip";
+      const out: Record<string, Uint8Array> = {};
+      for (const file of files) out[file.name] = new Uint8Array(await file.arrayBuffer());
+      name = name.replace("-01.png", ".zip");
       blob = new Blob([new Uint8Array(zipSync(out, { level: 0 }))], {
         type: "application/zip",
       });
@@ -542,6 +544,11 @@ export default function Scrapbook() {
           Download all 5 ↓
         </button>
       </div>
+      <CameraRoll label={`Save page ${p+1} to Camera Roll`}
+        disabled={busy || frames[p].some((_, i) => !photos[offsets[p] + i])}
+        media={() => pageFiles(b,false)} />
+      {!left && <CameraRoll label="Save all 5 to Camera Roll" disabled={busy}
+        media={() => pageFiles(b,true)} />}
       <small role="status">
         {b.msg ||
           (left

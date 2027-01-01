@@ -1,5 +1,6 @@
+import CameraRoll from './CameraRoll'
 import { useEffect, useRef, useState } from "react";
-import { anchorDownload, needsTapToSave, saveFromTap } from "../saveFile";
+import { anchorDownload, needsTapToSave } from "../saveFile";
 import { create } from "zustand";
 import { useText } from "../store";
 
@@ -758,8 +759,7 @@ export default function Reel() {
   const s = useReel(),
     canvas = useRef<HTMLCanvasElement>(null),
     cancel = useRef(() => {}),
-    [saved, setSaved] = useState<{ blob: Blob; name: string } | null>(null),
-    [saveHint, setSaveHint] = useState(""),
+    [saved, setSaved] = useState<{ file: File; url: string } | null>(null),
     { year } = useText();
   const d = intro(s),
     total = d + ROLL,
@@ -782,10 +782,19 @@ export default function Reel() {
     };
   }, [s, year]);
   useEffect(() => () => cancel.current(), []);
+  useEffect(() => () => {
+    if (saved) URL.revokeObjectURL(saved.url);
+  }, [saved]);
+  useEffect(() => {
+    setSaved(null);
+  }, [s.photos, s.clips, s.starts, s.credits, s.title, s.flash, s.song, year]);
+
   async function run(save: boolean, only = false) {
-    const el = canvas.current!,
-      ctx = el.getContext("2d")!,
-      id = epoch;
+    // Keep the on-screen preview still while encoding the actual video.
+    const el = save ? document.createElement("canvas") : canvas.current!;
+    if (save) { el.width = W; el.height = H; }
+    const ctx = el.getContext("2d")!;
+    const id = epoch;
     let stopped = false,
       raf = 0,
       song: HTMLAudioElement | undefined,
@@ -803,9 +812,7 @@ export default function Reel() {
       if (id === epoch) set({ busy: "", progress: 0 });
     };
     cancel.current = finish;
-    setSaved(null);
-    setSaveHint("");
-    set({ busy: save ? "Saving" : "Playing", error: "", progress: 0 });
+    set({ busy: save ? "Creating MP4" : "Playing", error: "", progress: 0 });
     try {
       if (!save && s.song) {
         song = new Audio(URL.createObjectURL(s.song));
@@ -819,7 +826,7 @@ export default function Reel() {
       if (save) {
         const { exportFilm } = await import("./reelExport");
         if (invalid()) return;
-        const result = await exportFilm(el, count, s.song, async (i) => {
+        const blob = await exportFilm(el, count, s.song, async (i) => {
           if (invalid()) throw Error("Cancelled");
           const j = i - (count - ROLL_FRAMES),
             index = Math.floor((j * s.clips.length) / ROLL_FRAMES);
@@ -833,9 +840,10 @@ export default function Reel() {
           if (i % 5 === 0) set({ progress: i / count });
         });
         if (!invalid()) {
-          const name = "26-rewind-" + year + "-credits." + result.ext;
-          if (needsTapToSave()) setSaved({ blob: result.blob, name });
-          else anchorDownload(result.blob, name);
+          if (!blob.size) throw Error("The exported MP4 was empty. Please try again.");
+          const file = new File([blob], "26-rewind-" + year + "-credits.mp4", {type:"video/mp4"});
+          setSaved({ file, url: URL.createObjectURL(file) });
+          if (!needsTapToSave()) anchorDownload(file, file.name);
         }
         finish();
         return;
@@ -880,7 +888,7 @@ export default function Reel() {
         console.error(e);
         finish();
         set({
-          error:
+          error: save && e instanceof Error ? "Couldn’t export MP4. " + e.message :
             "Unable to finish. Try a compatible video or song in desktop Chrome.",
         });
       }
@@ -893,6 +901,7 @@ export default function Reel() {
         <span>{total.toFixed(1)} SEC · 9:16</span>
       </div>
       <canvas width={W} height={H} ref={canvas} />
+      {s.error && <small role="alert">{s.error}</small>}
       {s.busy && s.busy !== "Loading" ? (
         <>
           <progress max="1" value={s.progress} />
@@ -922,25 +931,20 @@ export default function Reel() {
             <button disabled={!ready || !!s.busy} onClick={() => run(false)}>
               ▶ Play reel
             </button>
-            <button disabled={!ready || !!s.busy} onClick={() => run(true)}>
-              Save video ↓
-            </button>
+            {saved ? (
+              <a className="mp4-download" href={saved.url} download={saved.file.name}>Download MP4 ↓</a>
+            ) : (
+              <button disabled={!ready || !!s.busy} onClick={() => run(true)}>
+                {needsTapToSave() ? "Create MP4" : "Download MP4 ↓"}
+              </button>
+            )}
           </div>
           {saved && (
-            <button
-              onClick={async () => {
-                const result = await saveFromTap(saved.blob, saved.name);
-                setSaveHint(
-                  result === "failed"
-                    ? "Couldn’t open the share sheet. Tap again and choose Save Video."
-                    : "",
-                );
-              }}
-            >
-              Save to Photos ↓
-            </button>
+            <div className="mp4-ready" role="status">
+              <strong>MP4 ready · {(saved.file.size / 1e6).toFixed(1)} MB</strong>
+              <CameraRoll label="Save video to Camera Roll" media={saved.file} />
+            </div>
           )}
-          {saveHint && <small role="status">{saveHint}</small>}
           {ready ? (
             <button disabled={!!s.busy} onClick={() => run(false, true)}>
               Preview credits · {ROLL}s
