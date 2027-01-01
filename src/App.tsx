@@ -1,3 +1,4 @@
+import { resetDraft, useDraftStatus } from './drafts'
 import {useMonths} from "./months"
 import Monthly, {MonthlyVideo} from './components/Monthly'
 import { useRef, useState, useSyncExternalStore } from 'react'
@@ -14,6 +15,7 @@ const watchPhone = (notify: () => void) => {
 }
 
 export default function App() {
+  const { message } = useDraftStatus()
   const compact = useSyncExternalStore(watchPhone, () => phone.matches)
   const template = useRecap((s) => s.template)
   const reset = useRecap((s) => s.reset)
@@ -45,7 +47,7 @@ export default function App() {
       <div>
         <main>
           <nav><strong><span>✿</span> 26 Rewind</strong>
-            <button className="text-button" onClick={() => { if(confirm('Clear your photos and reset the recap?')) {resetBook();reset(); useMonths.getState().clear(); useReel.getState().clear()} }}>
+            <button className="text-button" onClick={() => { if(confirm('Clear your photos and reset the recap?')) {resetDraft(() => {resetBook();reset(); useMonths.getState().clear(); useReel.getState().clear()})} }}>
               <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Start over</button>
             {template === 'monthly' && hasPhotos && <button className="download-button" disabled={busy} onClick={download}>
               <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>{busy?'Saving…':'Save PNG'}</button>}
@@ -53,6 +55,7 @@ export default function App() {
           <header className="intro">
             <h1>Year in <em>Review<svg viewBox="0 0 240 18"><path d="M3 15Q109 -4 237 9Q140 4 48 16"/></svg></em></h1>
             <p>Turn your favorite moments into a keepsake.</p>
+            <small role="status">{message}</small>
           </header>
           {compact && <TemplatePicker />}
           <section className={template==="monthly"?"workspace monthly-workspace":"workspace"}>

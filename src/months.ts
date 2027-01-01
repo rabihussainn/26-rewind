@@ -1,5 +1,18 @@
 import {create} from 'zustand'
 
+const filesByUrl = new Map<string, File>()
+export function photoUrl(file: File) {
+  const url = URL.createObjectURL(file)
+  filesByUrl.set(url, file)
+  return url
+}
+export function photoFile(url: string) {
+  return filesByUrl.get(url)!
+}
+function releasePhoto(url: string) {
+  filesByUrl.delete(url)
+  URL.revokeObjectURL(url)
+}
 export const months='January February March April May June July August September October November December'.split(' ')
 const caption=()=>['the','year','i became','free']
 const empty=()=>months.map(()=>[] as string[])
@@ -13,16 +26,16 @@ export const useMonths=create<{
  texture:0,words:caption(),
  albums:empty(),current:0,
  add:(month,files)=>{
-   const urls=files.filter(f=>f.type.startsWith('image/')).map(f=>URL.createObjectURL(f))
+   const urls=files.filter(f=>f.type.startsWith('image/')).map(photoUrl)
    set({current:month,albums:get().albums.map((list,i)=>i===month?[...list,...urls]:list)})
  },
  remove:index=>{
    const {current,albums}=get()
-   URL.revokeObjectURL(albums[current][index])
+   releasePhoto(albums[current][index])
    set({albums:albums.map((list,i)=>i===current?list.filter((_,j)=>j!==index):list)})
  },
  clear:()=>{
-   get().albums.flat().forEach(url=>URL.revokeObjectURL(url))
+   get().albums.flat().forEach(releasePhoto)
    set({albums:empty(),current:0,texture:0,words:caption()})
  }
 }))

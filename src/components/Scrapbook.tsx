@@ -37,7 +37,7 @@ const fresh = () => ({
   msg: "",
 });
 type Book = ReturnType<typeof fresh>;
-const useBook = create<Book>(() => fresh());
+export const useBook = create<Book>(() => fresh());
 const set = useBook.setState;
 let revision = 0;
 export function resetBook() {
@@ -71,6 +71,24 @@ function paint(c: HTMLCanvasElement, b: Book, p: number, thumb = false) {
     b.layout[p],
   );
 }
+export const bookFiles = new WeakMap<HTMLCanvasElement, File>()
+export async function loadBookPhoto(file: File) {
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const img = document.createElement("canvas"),
+        s = Math.min(1, 1920 / Math.max(image.width, image.height));
+      img.width = Math.max(1, Math.round(image.width * s));
+      img.height = Math.max(1, Math.round(image.height * s));
+      img.getContext("2d")!.drawImage(image, 0, 0, img.width, img.height);
+      bookFiles.set(img, file)
+      return img
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+}
 async function upload(files: File[], index?: number) {
   const b = useBook.getState(),
     token = revision;
@@ -82,20 +100,11 @@ async function upload(files: File[], index?: number) {
   let n = 0;
   for (const file of files) {
     if (n >= slots.length || revision !== token) break;
-    const url = URL.createObjectURL(file);
     try {
-      const image = new Image();
-      image.src = url;
-      await image.decode();
-      const img = document.createElement("canvas"),
-        s = Math.min(1, 1920 / Math.max(image.width, image.height));
-      img.width = Math.max(1, Math.round(image.width * s));
-      img.height = Math.max(1, Math.round(image.height * s));
-      img.getContext("2d")!.drawImage(image, 0, 0, img.width, img.height);
+      const img = await loadBookPhoto(file)
       photos[slots[n++]] = { img, x: 0.5, y: 0.5, zoom: 1 };
     } catch {
-    } finally {
-      URL.revokeObjectURL(url);
+      // Skip unreadable photos.
     }
   }
   if (token === revision)

@@ -90,7 +90,8 @@ function inPoint(s: State, i: number) {
 const complete = (s: State) => s.photos.every((a) => a.length >= 3);
 const intro = (s: State) =>
   Math.round((framesFor(s.photos).length * PER_PHOTO + 1.5 + 0.2) * 30) / 30;
-async function loadPhoto(file: File) {
+export const reelFiles = new WeakMap<HTMLImageElement | HTMLVideoElement, File>()
+export async function loadPhoto(file: File) {
   const img = new Image(),
     url = URL.createObjectURL(file);
   try {
@@ -103,6 +104,7 @@ async function loadPhoto(file: File) {
     c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
     img.src = c.toDataURL("image/jpeg", 0.93);
     await img.decode();
+    reelFiles.set(img, file);
     return img;
   } finally {
     URL.revokeObjectURL(url);
@@ -123,7 +125,7 @@ function waitVideo(v: HTMLVideoElement, event: string) {
     v.addEventListener("error", finish);
   });
 }
-async function loadClip(file: File) {
+export async function loadClip(file: File) {
   const v = document.createElement("video");
   v.muted = true;
   v.playsInline = true;
@@ -141,6 +143,7 @@ async function loadClip(file: File) {
     );
     thumb.getContext("2d")!.drawImage(v, 0, 0, 108, thumb.height);
     v.poster = thumb.toDataURL("image/jpeg");
+    reelFiles.set(v, file);
     return v;
   } catch (e) {
     release(v);
