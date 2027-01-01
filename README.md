@@ -6,6 +6,8 @@
 
 Built to make personalised, social-media-ready recaps accessible without requiring professional editing software.
 
+![Uploading Screenshot 2027-01-01 at 11.51.39 PM.png…]()
+
 ## Features
 
 - **Monthly Recap** — Animated photo stacks with custom captions and colour palettes.
