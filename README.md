@@ -6,7 +6,7 @@
 
 Built to make personalised, social-media-ready recaps accessible without requiring professional editing software.
 
-
+![26 Rewind Product Showcase](docs/banner.png)
 
 ## Features
 
